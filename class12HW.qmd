@@ -1,0 +1,60 @@
+---
+title: "class 12 HW (Q13 & Q14)"
+author: "Alyssa Ngo (A17943191)"
+format: pdf
+---
+
+# Section 4: Population Scale Analysis [Homework]
+
+> Q13: Read this file into R and determine the sample size for each genotype and their corresponding median expression levels for each of these genotypes. Hint: The read.table(), summary() and boxplot() functions will likely be useful here. There is an example R script online to be used ONLY if you are struggling in vein.  Note that you can find the medium value from saving the output of the boxplot() function to an R object and examining this object. There is also the medium() and summary() function that you can use to check your understanding. 
+
+```{r}
+data <- read.table("rs8067378_ENSG00000172057.6.txt")
+```
+
+```{r}
+head(data)
+```
+> Representation of the sample sizes 
+
+```{r}
+summary(data)
+```
+
+> Median Expression Levels 
+
+```{r}
+names(data)
+```
+
+```{r}
+bp <- boxplot(exp ~ geno , data=data)
+```
+```{r}
+bp
+```
+
+> MEDIAN
+
+```{r}
+bp$stats[3,]
+```
+
+The samples length is 462. As for their median expression levels that is located at [3,] they are at ~31.25 as for (A/A), ~25.06 (A/G), and ~20.07 (G/G). 
+
+> Q14: Generate a boxplot with a box per genotype, what could you infer from the relative expression value between A/A and G/G displayed in this plot? Does the SNP effect the expression of ORMDL3? Hint: An example boxplot is provided overleaf – yours does not need to be as polished as this one.  
+
+```{r}
+names(data)
+```
+
+```{r}
+boxplot(exp ~ geno, data=data,
+        col= c("pink", "green", 
+               "purple"), 
+        main= "Expression by Genotypes",
+        xlab= "genotype", 
+        ylab= "expression level")
+```
+
+When comparing the realative expressions between the different genotype, A/A (pink) has the highest expression level, A/G (green) being in the middle of the 2 and G/G having the lowest level. As a result this allows us to piece that SNP does affect the ORMLD3 gene whereas if there was no SNP effect then all 3 of the box plots would have a result of an overlap. When referring to the data table its noticable that the allele G has a pattern of lowering/decreasing expression. For example sample NA18870 (G/G): 18.25 exp.l.and NA20768 (A/G): 20.24 exp.l., and highest HG00135: 34.11 exp.l. In term of the boxplot you can also see the median scores represented as ~31.25 as for (A/A), ~25.06 (A/G), and ~20.07 (G/G). This trend in expression level values allows us to determine that the SNP does affect ORMDL3. 

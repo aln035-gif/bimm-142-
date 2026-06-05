@@ -1,0 +1,328 @@
+---
+title: "Class 11: Structural Bioinformatics (pt 2. Focus on new AlphaFold2)"
+author: "Alyssa Ngo (A17943191)"
+format: pdf
+toc: TRUE 
+---
+
+# Background 
+
+*Atomic structures* carries out diverse functions from catalysis, signaling transportation to replication, division and movement. 
+
+The main `PDB repository` of protein structures lags behind sequence data bases, including `UniProt` due to size and coverage (7%). 
+
+# Structure Prediction 
+
+*Sequence-structure-function* protein sequences dictates 3D structures that governs interactions + roles (at the celular millieu). 
+
+> *Critical Assesment of Structure Predicition (CASP)* helps compare computional methods against revealed experimental protein structures. 
+
+# AlphaFold and the AI revolution 
+
+Predicts structures with unaparaleled accuracy in recent CASP editions. AlphaFold2 system architecture has multiple aligned alignments that helps predictions that are later turned into spatial representations of proteins. 
+
+# The EBI AlphaFold database 
+
+Helps identify protein names, sequences, and accession numbers. 
+
+> Looking into the `AlphaFold Database (AFDB)` the structure model of *HIV-Protease* 
+
+1. Using AFDB and searching using the HIV-Pr given... 
+
+2. TOP hit for me is `Gag-Pol polyprotein` from Human immunodeficiency virus type 1 group M subtype B (HIV-1) and id: P04585 (UniProt)
+
+3. Using `pLDDT` or `predicited local distance difference test` to measure the method converged as well as using the *Predicted Aligned Error (PAE)* values. 
+
+
+# Generating your own structure predictions 
+
+If you can't find an exisisting structure of interest you can also use `PDB` or `AFDB` with *ColabFold*. 
+
+1. Check AFDB and if its already preidcted, download AFDB PDB file and skip to *Interpreting Results*. 
+
+2. If found then click FASTA (found above the sequence Uniprot) then copy seqeucnce w/out the ">".
+
+>Gag-Pol polyprotein Sequence 
+
+PQVTLWQRPLVTIKIGGQLKEALLDTGADDTVLEEMSLPGRWKPKMIGGIGGFIKVRQYDQILIEICGHKAIGTVLVGPTPVNIIGRNLLTQIGCTLNF
+
+3. After 1st run it generates the biological relevant homodimer -> monomer is considered as unstable. 
+
+> 2nd run w/the dimer input *HIV-PR-Dimer 
+
+4. Using *AlphaFold2_mmseq2 Colab notebook* 
+
+10. Downloaded result. 
+
+# Interpreting Results 
+
+```{r}
+unzip("galpolpolyproteinsequence_0de24.result.zip", exdir = "results_dir")
+```
+
+```{r}
+unzip("galpolpolyproteinsequence_0de24.result.zip" ,list = TRUE)
+```
+
+```{r}
+pdb_files <- list.files(
+  "galpolpolyproteinsequence_0de24",
+  recursive = TRUE,
+  pattern = "\\.pdb$",
+  full.names = TRUE
+)
+```
+
+```{r}
+basename(pdb_files)
+```
+```{r}
+library(bio3d)
+
+pdbs <- pdbaln(pdb_files, fit=TRUE, exefile="msa")
+```
+
+```{r}
+pdbs
+```
+```{r}
+str(pdbs)
+rd <- rmsd(pdbs, fit = TRUE)
+str(rd)
+```
+
+```{r}
+range(rd)
+```
+
+```{r}
+library(pheatmap)
+
+colnames(rd) <- paste0("m",1:5)
+rownames(rd) <- paste0("m",1:5)
+pheatmap(rd)
+```
+
+> To plot the pLDDT values across all models!
+
+```{r}
+plotb3(pdbs$b[1,], typ="l", lwd=2)
+
+lines(pdbs$b[2,], col="red", lwd=2)
+lines(pdbs$b[3,], col="blue", lwd=2)
+lines(pdbs$b[4,], col="darkgreen", lwd=2)
+lines(pdbs$b[5,], col="orange", lwd=2)
+
+abline(v=100, col="gray")
+
+```
+
+> Using the identified core atom positions as a basis for the superpositions and fitted structures... 
+
+```{r}
+core <- core.find(pdbs)
+```
+
+```{r}
+core.inds <- print(core, vol=0.5)
+```
+```{r}
+xyz <- pdbfit(pdbs, core.inds, outpath="corefit_structures")
+```
+
+> To examine the `RMSF` between positions of the structure
+
+```{r}
+library(bio3d)
+
+pdb <- read.pdb("6s36")
+
+xyz <- pdb$xyz
+```
+
+
+```{r}
+rf <- rmsf(xyz)
+
+plotb3(rf, sse=pdb)
+abline(v=100, col="gray")
+```
+Chains are similar across the different overall models as demonstrated of the residues. 
+
+# Predicted Alignment Error for domains 
+
+AlphaFold produces an output known as *Predicted Alignment Error or PAE* and helps for the inter-domain prediction for model 1 (and 2) but not model 3,4, and 5!
+
+```{r}
+results_dir <- "path/to/your/results_folder"
+```
+
+
+```{r}
+results_dir <- "path/to/your/results_folder"
+
+pae_files <- list.files(
+  path = results_dir,
+  pattern = ".*model.*\\.json",
+  full.names = TRUE
+)
+```
+
+
+```{r}
+list.files(pattern = "json", full.names = TRUE)
+```
+```{r}
+pae_file <- "./galpolpolyproteinsequence_0de24_predicted_aligned_error_v1.json"
+```
+
+```{r}
+library(jsonlite)
+```
+
+```{r}
+results_dir <- "."
+```
+
+```{r}
+pae_files <- list.files(
+  path = results_dir,
+  pattern = ".*model.*\\.json",
+  full.names = TRUE
+)
+```
+
+```{r}
+pae_files
+```
+
+
+```{r}
+pae1 <- read_json(pae_files[1], simplifyVector = TRUE)
+pae5 <- read_json(pae_files[5], simplifyVector = TRUE)
+```
+
+```{r}
+attributes(pae1)
+```
+
+```{r}
+pae1$pae
+pae1$max_pae
+```
+
+```{r}
+dim(pae1$pae)
+```
+
+```{r}
+image(pae1$pae)
+```
+
+```{r}
+library(bio3d)
+```
+
+```{r}
+plot.dmat(pae1$pae,
+          xlab = "Residue Position (i)",
+          ylab = "Residue Position (j)")
+```
+
+```{r}
+plot.dmat(pae5$pae,
+          xlab = "Residue Position (i)",
+          ylab = "Residue Position (j)",
+          grid.col = "black",
+          zlim = c(0, 30))
+```
+```{r}
+plot.dmat(pae1$pae,
+          xlab = "Residue Position (i)",
+          ylab = "Residue Position (j)",
+          grid.col = "black",
+          zlim = c(0, 30))
+```
+
+
+```{r}
+plot.dmat(pae1$pae,
+          xlab = "Residue Position (i)",
+          ylab = "Residue Position (j)",
+          grid.col = "black",
+          zlim = c(0, 30))
+```
+
+> Residue conservation from alignment file 
+
+```{r}
+aln_file <- list.files(path=results_dir,
+                       pattern=".a3m$",
+                        full.names = TRUE)
+aln_file
+```
+
+```{r}
+results_dir
+list.files(results_dir)
+```
+```{r}
+list.files(results_dir)
+```
+
+```{r}
+list.files(results_dir, recursive = TRUE)
+```
+```{r}
+library(bio3d)
+```
+
+
+```{r}
+aln_file <- list.files(path = results_dir,
+                       pattern = "\\.a3m$",
+                       full.names = TRUE)
+```
+
+
+```{r}
+aln <- read.fasta(aln_file[1], to.upper = TRUE)
+```
+
+```{r}
+dim(aln$ali)
+```
+
+```{r}
+sim <- conserv(aln)
+```
+
+
+```{r}
+m1.pdb <- read.pdb(pdb_files[1])
+```
+
+
+```{r}
+plotb3(sim[1:99],
+       sse = trim.pdb(m1.pdb, chain = "A"),
+       ylab = "Conservation Score")
+```
+```{r}
+con <- consensus(aln, cutoff = 0.9)
+con$seq
+```
+
+
+```{r}
+length(sim)
+length(unique(m1.pdb$atom$resno))
+```
+
+
+# About this document 
+
+```{r}
+sessionInfo
+```
+

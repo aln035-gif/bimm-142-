@@ -1,0 +1,43 @@
+---
+title: "Class 15: GitHub Repo"
+author: "Alyssa Ngo (A17943191)"
+format: html
+---
+
+# Background 
+
+Using GitHub to...
+> Create a repository on Github.com (remote)
+
+>Clone locally using RStudio sync local to remote: pull, stage, commit, push
+
+> Explore github.com files, commit history, README
+
+> Get exposure to project-oriented workflows in action
+
+# Why should we use Github? 
+
+> It helps make coding collaborative and social while also providing huge benefits to organization, archiving, and being able to find your files easily when you need them.
+
+# What is Github? And Git? 
+
+**Git** is a program installed on your computer that tracks changes to your files over time. 
+
+**GitHub** is a website that stores all verioned files as an archive and allows to interact with other individuals files and visiualize them. 
+
+# Connecting RStudio to GitHub 
+
+Made an account!Perosnal token: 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
+
+# Create a GitHub repository 
+
+Made it under bimm-142-
+# Clone your repository using R Studio 
+
+> Copy the repo address 
+
+https://github.com/aln035-gif/bimm-142-.git
+
+# RStudio: New Project: 
+
+
