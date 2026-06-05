@@ -1,5 +1,15 @@
 # bimm-142-
-This repo is for my UCSD bioinformatics class. 
+project:
+  type: website
+
+website:
+  title: "BIMM 142 Portfolio"
+
+format:
+  html:
+    theme: cosmo
+    
+
 
 
 
